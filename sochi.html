@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ты + я: 2 дня в Сочи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: #0b0820; }
+  body { font-family: "Nunito", system-ui, sans-serif; color: #fff; -webkit-user-select: none; user-select: none; }
+  #bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; }
+
+  .screen { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px; opacity: 0; pointer-events: none; transition: opacity .9s ease; overflow: hidden; }
+  .screen.on { opacity: 1; pointer-events: auto; }
+  .glass { background: rgba(22, 10, 44, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 24px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  .script { font-family: "Marck Script", cursive; font-weight: normal; }
+
+  .btn { position: relative; z-index: 3; border: none; border-radius: 30px; padding: 14px 28px; font: 800 18px "Nunito", sans-serif; color: #3b0d2a; cursor: pointer;
+    background: linear-gradient(#ffe3ef, #ff8fbd); box-shadow: 0 8px 24px rgba(255,80,150,.45), inset 0 2px 0 rgba(255,255,255,.8);
+    transition: transform .15s ease, opacity .6s ease; }
+  .btn:active { transform: scale(.94); }
+  .btn:disabled { opacity: .5; }
+  .fade { opacity: 0; transform: translateY(12px); transition: opacity 1s ease, transform 1s ease; }
+  .fade.on { opacity: 1; transform: none; }
+
+  /* ---------- вокзал ---------- */
+  #intro { padding: 0; justify-content: flex-start; }
+  #station { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 390 / 700; transform: translateX(-50%); overflow: visible; }
+  #train { transform: translateX(820px); }
+  #intro.go #train { animation: arrive 5.2s cubic-bezier(.12,.72,.22,1) forwards; }
+  @keyframes arrive { from { transform: translateX(820px); } to { transform: translateX(0); } }
+  #door { transition: transform 1s ease; }
+  #intro.open #door { transform: translateX(-30px); }
+  #jorzh { opacity: 0; transition: opacity .8s ease, transform 1.2s ease; }
+  #intro.open #jorzh { opacity: 1; transform: translateX(-70px); }
+  #arm { transform-origin: 122px 446px; }
+  #intro.open #arm { animation: wave .6s ease-in-out 6 alternate; }
+  @keyframes wave { from { transform: rotate(0); } to { transform: rotate(-35deg); } }
+  #bigHeart { opacity: 0; transform-origin: 160px 400px; }
+  #intro.open #bigHeart { animation: pop 1.2s .9s ease forwards, beat 1.2s 2.1s ease-in-out infinite; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.2); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes beat { 0%,100% { transform: scale(1); } 20% { transform: scale(1.18); } 40% { transform: scale(1); } 60% { transform: scale(1.1); } }
+  .lamp { animation: flicker 3s ease-in-out infinite; }
+  @keyframes flicker { 0%,100% { opacity: .85; } 50% { opacity: 1; } 52% { opacity: .6; } 54% { opacity: 1; } }
+  #introText { position: relative; z-index: 3; margin-top: 8vh; text-align: center; padding: 14px 22px; max-width: 92vw; }
+  #introText h1 { font-family: "Marck Script", cursive; font-weight: normal; font-size: clamp(32px, 9.5vw, 52px); color: #ffe1ee; text-shadow: 0 0 18px rgba(255,90,160,.9); line-height: 1.1; }
+  #introText p { margin-top: 6px; font-size: 18px; min-height: 1.4em; font-weight: 700; }
+  #introBtn { position: absolute; bottom: 7vh; opacity: 0; pointer-events: none; }
+  #introBtn.show { opacity: 1; pointer-events: auto; }
+  #tapStart { position: absolute; z-index: 3; bottom: 9vh; font-size: 17px; font-weight: 700; animation: pulse 2s infinite; text-shadow: 0 2px 8px #000; }
+  @keyframes pulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+
+  /* ---------- колесо ---------- */
+  #game { justify-content: flex-start; padding-top: 4vh; }
+  .head { text-align: center; padding: 10px 22px 14px; width: min(100%, 420px); }
+  #dayTitle { font-family: "Marck Script", cursive; font-size: clamp(38px, 11vw, 56px); color: #ffe1ee; text-shadow: 0 0 16px rgba(255,90,160,.9); line-height: 1.05; }
+  #daySub { font-size: 15.5px; font-weight: 700; opacity: .95; margin-top: 2px; }
+  .progress { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .progress i { width: 36px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.22); transition: background .5s; }
+  .progress i.done { background: #ff8fbd; box-shadow: 0 0 10px #ff5fa2; }
+  #wallet { margin-top: 8px; font-size: 14px; font-weight: 800; color: #ffd98a; }
+  .wheelWrap { position: relative; width: min(80vw, 340px, 46vh); aspect-ratio: 1; margin-top: 3.5vh; }
+  .halo { position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(circle, rgba(255,120,180,.55), rgba(255,120,180,0) 68%); animation: halo 3s ease-in-out infinite; }
+  @keyframes halo { 0%,100% { transform: scale(.95); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
+  #wheel { position: relative; pointer-events: none; width: 100%; height: 100%; transition: transform 4.6s cubic-bezier(.17,.67,.12,1); filter: drop-shadow(0 10px 26px rgba(0,0,0,.45)); }
+  #wheel .bulb { animation: bulb 1s steps(1) infinite; }
+  #wheel .bulb.b2 { animation-delay: .5s; }
+  @keyframes bulb { 0% { fill: #fff6c8; } 50% { fill: #ff8fbd; } }
+  .pointer { position: absolute; left: 50%; top: -16px; width: 0; height: 0; margin-left: -16px; border-left: 16px solid transparent;
+    border-right: 16px solid transparent; border-top: 32px solid #fff; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); z-index: 2; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 23%; height: 23%; transform: translate(-50%,-50%); border-radius: 50%;
+    background: radial-gradient(#fff, #ffc9df); display: flex; align-items: center; justify-content: center; font-size: 28px;
+    box-shadow: 0 0 0 5px rgba(255,255,255,.3), 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+  #spin { margin-top: 4vh; }
+
+  /* ---------- сцена-карточка ---------- */
+  #stage { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 12px;
+    background: rgba(8,4,22,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .45s; }
+  #stage.on { opacity: 1; pointer-events: auto; }
+  .panel { width: min(100%, 440px); max-height: 96vh; max-height: 96dvh; overflow-y: auto; border-radius: 26px; padding: 18px 16px 20px;
+    background: linear-gradient(#fff8fc, #ffe6f1); color: #3b1430; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    transform: translateY(30px) scale(.94); transition: transform .5s cubic-bezier(.2,1.4,.4,1); }
+  #stage.on .panel { transform: none; }
+  .steps { display: flex; justify-content: center; gap: 6px; font-size: 12px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: #d9a3bd; margin-bottom: 8px; }
+  .steps b { color: #b0185f; }
+  .emoji { font-size: 52px; text-align: center; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-6px) rotate(5deg); } }
+  .panel h2 { text-align: center; font-family: "Marck Script", cursive; font-weight: normal; font-size: 34px; color: #b0185f; line-height: 1.1; }
+  .place { margin: 8px auto 4px; padding: 7px 14px; width: fit-content; max-width: 100%; border-radius: 20px; background: #ffd3e6; font-weight: 800; font-size: 15px; text-align: center; }
+  .lead { text-align: center; font-size: 16.5px; line-height: 1.4; margin-top: 10px; font-weight: 700; }
+  .panel .btn { width: 100%; margin-top: 16px; }
+  .qnum { text-align: center; font-size: 13px; opacity: .6; font-weight: 800; margin-top: 2px; }
+  .q { font-size: 19px; font-weight: 800; margin: 6px 0 10px; text-align: center; }
+  .opt { display: block; width: 100%; margin-top: 8px; padding: 13px 14px; border-radius: 14px; border: 2px solid #ffc2dc; background: #fff;
+    font: 700 16px "Nunito", sans-serif; color: #3b1430; text-align: left; cursor: pointer; transition: background .25s, border-color .25s; }
+  .opt.ok { background: #c9f5d6; border-color: #3cbf6a; }
+  .opt.bad { background: #ffd0d0; border-color: #e0475a; animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .fb { min-height: 24px; margin-top: 10px; text-align: center; font-weight: 800; color: #b0185f; }
+
+  .scene { width: 100%; border-radius: 18px; overflow: hidden; display: block; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 8px 20px rgba(120,30,80,.25); }
+  .scene text { font-family: "Nunito", sans-serif; }
+  .bubs { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; min-height: 40px; }
+  .bub { max-width: 84%; padding: 9px 13px; border-radius: 16px; font-size: 15.5px; font-weight: 700; line-height: 1.3;
+    opacity: 0; transform: translateY(8px) scale(.95); transition: opacity .45s, transform .45s cubic-bezier(.2,1.5,.4,1); }
+  .bub.on { opacity: 1; transform: none; }
+  .bub small { display: block; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .6px; opacity: .65; }
+  .bub.me { align-self: flex-end; background: #7b5cf0; color: #fff; border-bottom-right-radius: 4px; }
+  .bub.you { align-self: flex-start; background: #fff; border: 2px solid #ffc2dc; border-bottom-left-radius: 4px; }
+  .bub.sys { align-self: center; background: #2b1430; color: #ffd98a; text-align: center; }
+  .todo { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #fff; border: 2px dashed #ff8fbd; font-size: 15.5px; line-height: 1.4; }
+  .todo b { color: #b0185f; }
+
+  .ticket { position: relative; margin-top: 10px; padding: 16px 18px; border-radius: 16px; color: #4a2a00;
+    background: linear-gradient(135deg, #fff1b8, #ffd36b 55%, #ffb347); box-shadow: 0 10px 24px rgba(200,120,0,.35);
+    -webkit-mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+  .ticket .no { font-size: 11px; font-weight: 900; letter-spacing: 2px; opacity: .7; }
+  .ticket .tt { font-family: "Marck Script", cursive; font-size: 27px; line-height: 1.1; margin: 2px 0 4px; color: #7a2a00; }
+  .ticket .ds { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+  .ticket .ft { margin-top: 8px; padding-top: 7px; border-top: 2px dashed rgba(120,60,0,.35); font-size: 12px; font-weight: 800; opacity: .8; }
+  .ticket.big { animation: ticketIn .9s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes ticketIn { from { transform: rotate(-12deg) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .conf { position: fixed; z-index: 9; font-size: 24px; pointer-events: none; will-change: transform; }
+
+  .panel { --c1: #ff9ac4; --c2: #ff4f8f; border: 3px solid transparent;
+    background: linear-gradient(#fff8fc, #ffe6f1) padding-box, linear-gradient(135deg, var(--c1), #ffd36b, var(--c2)) border-box; }
+  .panel .emoji { width: 86px; height: 86px; margin: 0 auto 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px;
+    background: radial-gradient(circle at 30% 28%, #fff, var(--c1) 62%, var(--c2)); box-shadow: 0 8px 22px rgba(0,0,0,.18), inset 0 -4px 10px rgba(0,0,0,.12); }
+  .panel .btn { background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .place { background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  #dayTitle, #introText h1 { background: linear-gradient(90deg, #ffe1ee, #ffd36b, #ff9ac4, #c79bff, #8fd8ff, #ffe1ee); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 10px rgba(255,90,160,.75)); animation: shim 7s linear infinite; }
+  @keyframes shim { to { background-position: 300% 0; } }
+  .pointer.tick { animation: tick .14s linear infinite alternate; transform-origin: 50% 0; }
+  @keyframes tick { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+  .gift, .kit { margin-top: 10px; border-radius: 18px; padding: 14px 16px; color: #fff; text-align: left; box-shadow: 0 10px 24px rgba(120,40,160,.35); }
+  .gift { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, #ff7fb3, #b06cff); position: relative; overflow: hidden; }
+  .gift::after { content: ""; position: absolute; top: 0; bottom: 0; left: 52px; width: 10px; background: rgba(255,255,255,.28); }
+  .gift .ge { position: relative; z-index: 1; flex: none; width: 74px; height: 74px; border-radius: 18px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+  .kit { background: linear-gradient(135deg, #34c6a0, #3f8fe0); }
+  .gift .no, .kit .no { font-size: 11px; font-weight: 900; letter-spacing: 2px; opacity: .9; }
+  .gift .tt, .kit .tt { font-family: "Marck Script", cursive; font-size: 26px; line-height: 1.1; margin: 2px 0 4px; }
+  .gift .ds { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+  .kit ul { list-style: none; margin-top: 6px; }
+  .kit li { font-size: 15px; font-weight: 800; padding: 7px 10px; margin-top: 6px; border-radius: 12px; background: rgba(255,255,255,.22); }
+  .kit li::before { content: "✓  "; }
+  .gift.big, .kit.big { animation: ticketIn .9s cubic-bezier(.2,1.5,.4,1); }
+  #final .gift, #final .kit { margin-top: 9px; padding: 11px 14px; }
+  #final .gift .ge { width: 54px; height: 54px; font-size: 30px; } #final .gift::after { left: 40px; }
+  #final .gift .tt, #final .kit .tt { font-size: 22px; } #final .gift .ds, #final .kit li { font-size: 13.5px; }
+
+  /* ---------- ночь / финал ---------- */
+  .center { text-align: center; padding: 22px 20px; width: min(100%, 430px); }
+  .center h1 { font-family: "Marck Script", cursive; font-weight: normal; font-size: clamp(36px, 10.5vw, 56px); color: #ffe1ee; text-shadow: 0 0 20px rgba(255,90,160,.9); line-height: 1.1; }
+  .center p { margin-top: 10px; font-size: clamp(17px, 4.8vw, 20px); line-height: 1.4; font-weight: 700; }
+  .center .btn { margin-top: 20px; }
+  .center small { display: block; margin-top: 12px; opacity: .75; font-size: 14.5px; font-weight: 700; }
+  #final { justify-content: flex-start; overflow-y: auto; padding: 5vh 14px 30px; }
+  #final .ticket { margin-top: 9px; text-align: left; padding: 11px 16px; }
+  #final .ticket .tt { font-size: 22px; }
+  #final .ticket .ds { font-size: 13.5px; }
+  .grand { margin-top: 14px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #ff7fb3, #b06cff); box-shadow: 0 10px 30px rgba(255,80,160,.5); }
+  .grand .tt { font-family: "Marck Script", cursive; font-size: 30px; line-height: 1.1; }
+  .grand .ds { font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35; }
+  .restart { margin-top: 18px; font-size: 13px; opacity: .6; text-decoration: underline; cursor: pointer; }
+
+  /* ---------- анимации сценок ---------- */
+  .scene .a-walk { animation: aWalk 2.6s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes aWalk { from { transform: translateX(var(--dx, 180px)); } to { transform: none; } }
+  .scene .a-step { animation: aStep .35s ease-in-out 7 alternate; }
+  @keyframes aStep { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  .scene .a-bob { animation: aBob 1.4s ease-in-out infinite alternate; }
+  @keyframes aBob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+  .scene .a-dance { animation: aDance .42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes aDance { from { transform: translateY(0) rotate(-7deg); } to { transform: translateY(-9px) rotate(7deg); } }
+  .scene .a-up { animation: aUp 2.6s ease-in infinite both; }
+  @keyframes aUp { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-80px); opacity: 0; } }
+  .scene .a-fall { animation: aFall 4s linear infinite both; }
+  @keyframes aFall { 0% { transform: translate(0,-30px) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(-30px,200px) rotate(200deg); opacity: .8; } }
+  .scene .a-swing { animation: aSwing 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+  @keyframes aSwing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  .scene .a-pulse { animation: aPulse .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes aPulse { from { transform: scale(.9); } to { transform: scale(1.15); } }
+  .scene .a-spin { animation: aSpin 3s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes aSpin { to { transform: rotate(360deg); } }
+  .scene .a-blink { animation: aBlink .5s steps(1) infinite; }
+  @keyframes aBlink { 50% { opacity: .25; } }
+  .scene .a-peek { animation: aPeek 3s ease-in-out infinite; }
+  @keyframes aPeek { 0%,100% { transform: translateY(12px); } 40%,70% { transform: translateY(0); } }
+  .scene .a-sail { animation: aSail 9s linear infinite; }
+  @keyframes aSail { from { transform: translateX(-60px); } to { transform: translateX(340px); } }
+  .scene .a-wob { animation: aWob 3.4s ease-in-out both; }
+  @keyframes aWob { 0% { transform: translate(150px,0) rotate(0); } 25% { transform: translate(110px,-3px) rotate(-8deg); } 50% { transform: translate(70px,2px) rotate(8deg); } 75% { transform: translate(30px,-2px) rotate(-6deg); } 100% { transform: none; } }
+  .scene .a-meetL { animation: aMeet 2.4s .4s cubic-bezier(.3,.8,.3,1) both; --mx: 34px; }
+  .scene .a-meetR { animation: aMeet 2.4s .4s cubic-bezier(.3,.8,.3,1) both; --mx: -34px; }
+  @keyframes aMeet { from { transform: none; } to { transform: translateX(var(--mx)); } }
+  .scene .a-late { animation: aLate .8s 2.8s ease both; }
+  @keyframes aLate { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+  .scene .a-late, .scene .a-flash { transform-box: fill-box; transform-origin: 50% 50%; }
+  .scene .a-curL { animation: aCurL 1.2s 2.4s ease-in-out both; }
+  .scene .a-curR { animation: aCurR 1.2s 2.4s ease-in-out both; }
+  @keyframes aCurL { from { transform: translateX(-165px); } to { transform: none; } }
+  @keyframes aCurR { from { transform: translateX(165px); } to { transform: none; } }
+  .scene .a-cens { animation: aLate .7s 3.6s ease both; }
+  .scene .a-flash { animation: aFlash 1s 3s ease-out both; }
+  @keyframes aFlash { 0% { opacity: 0; } 15% { opacity: .95; } 100% { opacity: 0; } }
+  .scene .a-eat { animation: aEat 1.6s 1.2s ease-in both; }
+  @keyframes aEat { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-118px,-32px) scale(.2); opacity: 0; } }
+  .scene .a-keep { animation: aKeep 1.6s 2.6s ease-in-out both; }
+  @keyframes aKeep { 0% { transform: none; } 100% { transform: translate(-150px,18px); } }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- человечки для сценок -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chM" viewBox="100 392 40 90">
+    <rect x="111" y="456" width="4" height="22" fill="#2a1a2a"/><rect x="119" y="456" width="4" height="22" fill="#2a1a2a"/>
+    <path d="M106 458 L112 424 L122 424 L128 458Z" fill="#ff7fb3"/><path d="M110 426 Q117 420 124 426 L124 436 L110 436Z" fill="#ff9cc4"/>
+    <path d="M123 428 L130 444" stroke="#f2c9a8" stroke-width="3.2" stroke-linecap="round"/><path d="M111 428 L104 446" stroke="#f2c9a8" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M105 414 Q104 398 117 397 Q130 398 129 414 L129 432 Q124 426 124 418 L110 418 Q110 426 105 432Z" fill="#2b1a18"/>
+    <circle cx="117" cy="410" r="8" fill="#f6d2b8"/><path d="M109 407 Q112 398 117 398 Q124 398 126 406 Q119 402 109 407Z" fill="#2b1a18"/>
+    <circle cx="114" cy="411" r="1" fill="#2b1a18"/><circle cx="120" cy="411" r="1" fill="#2b1a18"/>
+    <path d="M114.5 414 Q117 416 119.5 414" stroke="#c0506a" stroke-width="1" fill="none"/>
+  </symbol>
+  <symbol id="chG" viewBox="244 386 32 86">
+    <rect x="253" y="440" width="5" height="28" fill="#1f1a33"/><rect x="261" y="440" width="5" height="28" fill="#1f1a33"/>
+    <rect x="249" y="412" width="21" height="30" rx="6" fill="#2d3b64"/>
+    <path d="M250 418 L246 436" stroke="#2d3b64" stroke-width="4" stroke-linecap="round"/><path d="M269 418 L273 436" stroke="#2d3b64" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="259.5" cy="402" r="9" fill="#f2c9a8"/><path d="M250 400 Q252 390 260 390 Q268 390 269 400 Q262 395 250 400Z" fill="#3a2a1e"/>
+    <g stroke="#1f1a33" stroke-width="1.3" fill="none"><rect x="253" y="400" width="5.5" height="4" rx="1.5"/><rect x="261" y="400" width="5.5" height="4" rx="1.5"/></g>
+    <path d="M256 407 Q259.5 410 263 407" stroke="#9b4b4b" stroke-width="1.2" fill="none"/>
+  </symbol>
+  <symbol id="chG0" viewBox="244 386 32 86">
+    <rect x="253" y="440" width="5" height="28" fill="#1f1a33"/><rect x="261" y="440" width="5" height="28" fill="#1f1a33"/>
+    <rect x="249" y="412" width="21" height="30" rx="6" fill="#8fb4e8"/>
+    <path d="M250 418 L246 436" stroke="#8fb4e8" stroke-width="4" stroke-linecap="round"/><path d="M269 418 L273 436" stroke="#8fb4e8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="259.5" cy="402" r="9" fill="#f2c9a8"/><path d="M249 400 Q250 388 260 389 Q270 388 270 400 Q262 394 249 400Z" fill="#3a2a1e"/>
+    <path d="M254 402 h4 M262 402 h4" stroke="#1f1a33" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M256 407 Q259.5 410 263 407" stroke="#9b4b4b" stroke-width="1.2" fill="none"/>
+  </symbol>
+</svg>
+
+<!-- ================= ВОКЗАЛ ================= -->
+<section class="screen on" id="intro">
+  <svg id="station" viewBox="0 0 390 700" aria-hidden="true">
+    <defs>
+      <linearGradient id="trainG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#c9d0de"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="hl"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1233"/><stop offset="1" stop-color="#0d0719"/></linearGradient>
+    </defs>
+    <rect x="215" y="330" width="1700" height="140" fill="#20163a" opacity=".96"/>
+    <rect x="215" y="322" width="1700" height="10" fill="#2e2152"/>
+    <rect x="252" y="292" width="98" height="28" rx="4" fill="#120b26" stroke="#ffcf73" stroke-width="1.5"/>
+    <text x="301" y="312" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="17" fill="#ffd88a" letter-spacing="3">СОЧИ</text>
+    <g fill="#ffd98a" opacity=".6"><rect x="230" y="350" width="22" height="30" rx="11"/><rect x="268" y="350" width="22" height="30" rx="11"/><rect x="306" y="350" width="22" height="30" rx="11"/><rect x="344" y="350" width="22" height="30" rx="11"/></g>
+    <g transform="translate(36 470)">
+      <path d="M0 0 Q6 -60 -4 -118" stroke="#150c26" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g fill="#150c26"><path d="M-4 -118 Q30 -138 58 -112 Q28 -120 -4 -112Z"/><path d="M-4 -118 Q-40 -140 -62 -110 Q-32 -120 -4 -112Z"/>
+        <path d="M-4 -118 Q22 -110 40 -78 Q16 -100 -4 -112Z"/><path d="M-4 -118 Q-28 -108 -44 -76 Q-20 -100 -4 -112Z"/><path d="M-4 -118 Q0 -150 18 -160 Q4 -136 0 -114Z"/></g>
+    </g>
+    <rect x="-1500" y="472" width="3400" height="4" fill="#5a4a6e"/>
+    <g id="train">
+      <rect x="0" y="378" width="820" height="92" rx="20" fill="url(#trainG)"/>
+      <rect x="0" y="440" width="820" height="9" fill="#d8344a"/><rect x="0" y="451" width="820" height="3" fill="#2b6fd6"/>
+      <path d="M2 398 Q4 386 24 384 L36 384 L36 432 L4 432Z" fill="#26304a"/>
+      <circle cx="12" cy="460" r="16" fill="url(#hl)"/><circle cx="12" cy="460" r="4" fill="#fff"/>
+      <g fill="#ffe6a8">
+        <rect x="52" y="396" width="46" height="30" rx="6"/><rect x="112" y="396" width="46" height="30" rx="6"/><rect x="172" y="396" width="46" height="30" rx="6"/>
+        <rect x="292" y="396" width="46" height="30" rx="6"/><rect x="352" y="396" width="46" height="30" rx="6"/><rect x="412" y="396" width="46" height="30" rx="6"/>
+        <rect x="472" y="396" width="46" height="30" rx="6"/><rect x="532" y="396" width="46" height="30" rx="6"/><rect x="592" y="396" width="46" height="30" rx="6"/>
+        <rect x="652" y="396" width="46" height="30" rx="6"/><rect x="712" y="396" width="46" height="30" rx="6"/>
+      </g>
+      <g><circle cx="195" cy="410" r="8" fill="#2a2140"/><rect x="185" y="418" width="20" height="10" rx="4" fill="#2a2140"/>
+        <g stroke="#fff" stroke-width="1.3" fill="none"><rect x="188" y="406" width="6" height="4" rx="1.5"/><rect x="196" y="406" width="6" height="4" rx="1.5"/></g></g>
+      <rect x="236" y="390" width="46" height="78" fill="#2a2440"/>
+      <rect id="door" x="236" y="390" width="46" height="78" fill="#d7dce8" stroke="#aab2c4"/>
+      <g id="jorzh">
+        <rect x="253" y="440" width="5" height="28" fill="#1f1a33"/><rect x="261" y="440" width="5" height="28" fill="#1f1a33"/>
+        <rect x="249" y="412" width="21" height="30" rx="6" fill="#2d3b64"/>
+        <circle cx="259.5" cy="402" r="9" fill="#f2c9a8"/><path d="M250 400 Q252 390 260 390 Q268 390 269 400 Q262 395 250 400Z" fill="#3a2a1e"/>
+        <g stroke="#1f1a33" stroke-width="1.3" fill="none"><rect x="253" y="400" width="5.5" height="4" rx="1.5"/><rect x="261" y="400" width="5.5" height="4" rx="1.5"/></g>
+        <path d="M256 407 Q259.5 410 263 407" stroke="#9b4b4b" stroke-width="1.2" fill="none"/>
+      </g>
+    </g>
+    <rect x="-1500" y="476" width="3400" height="36" fill="#463859"/><rect x="-1500" y="476" width="3400" height="4" fill="#ffcf3a"/>
+    <rect x="-1500" y="512" width="3400" height="200" fill="url(#fg)"/>
+    <g><rect x="320" y="400" width="3" height="78" fill="#120b22"/><circle class="lamp" cx="321.5" cy="398" r="26" fill="url(#glow)"/><circle cx="321.5" cy="398" r="4" fill="#fff3c4"/>
+       <rect x="20" y="410" width="3" height="68" fill="#120b22"/><circle class="lamp" cx="21.5" cy="408" r="24" fill="url(#glow)"/><circle cx="21.5" cy="408" r="4" fill="#fff3c4"/></g>
+    <g>
+      <rect x="111" y="456" width="4" height="22" fill="#2a1a2a"/><rect x="119" y="456" width="4" height="22" fill="#2a1a2a"/>
+      <path d="M106 458 L112 424 L122 424 L128 458Z" fill="#ff7fb3"/><path d="M110 426 Q117 420 124 426 L124 436 L110 436Z" fill="#ff9cc4"/>
+      <g id="arm"><path d="M123 428 L136 416" stroke="#f2c9a8" stroke-width="3.2" stroke-linecap="round"/></g>
+      <path d="M111 428 L104 446" stroke="#f2c9a8" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M105 414 Q104 398 117 397 Q130 398 129 414 L129 432 Q124 426 124 418 L110 418 Q110 426 105 432Z" fill="#2b1a18"/>
+      <circle cx="117" cy="410" r="8" fill="#f6d2b8"/><path d="M109 407 Q112 398 117 398 Q124 398 126 406 Q119 402 109 407Z" fill="#2b1a18"/>
+      <circle cx="114" cy="411" r="1" fill="#2b1a18"/><circle cx="120" cy="411" r="1" fill="#2b1a18"/>
+      <path d="M114.5 414 Q117 416 119.5 414" stroke="#c0506a" stroke-width="1" fill="none"/>
+    </g>
+    <g id="bigHeart"><path d="M160 404 C160 396 150 392 146 399 C142 392 132 396 132 404 C132 414 146 420 146 424 C146 420 160 414 160 404Z" transform="translate(14 -20)" fill="#ff4f8f"/></g>
+  </svg>
+  <div id="introText" class="glass">
+    <h1>Сочи, платформа №1</h1>
+    <p id="introP">Здесь ты ждёшь одного кота</p>
+  </div>
+  <div id="tapStart">нажми, чтобы поезд приехал 🚆</div>
+  <button class="btn" id="introBtn">Начать наши 2 дня 💗</button>
+</section>
+
+<!-- ================= КОЛЕСО ================= -->
+<section class="screen" id="game">
+  <div class="head glass">
+    <div id="dayTitle">День 1</div>
+    <div id="daySub"></div>
+    <div class="progress" id="progress"></div>
+    <div id="wallet"></div>
+  </div>
+  <div class="wheelWrap">
+    <div class="halo"></div>
+    <div class="pointer"></div>
+    <svg id="wheel" viewBox="-112 -112 224 224"></svg>
+    <div class="hub">💗</div>
+  </div>
+  <button class="btn" id="spin">Крутить колесо 🎡</button>
+</section>
+
+<!-- ================= НОЧЬ ================= -->
+<section class="screen" id="night">
+  <div class="center glass">
+    <h1>Первый день — всё 🌙</h1>
+    <p>Спокойной ночи, принцесса.<br>Я рядом. И, возможно, ворую одеяло.</p>
+    <small>а утром тебя ждёт второй день и новые сценки</small>
+    <button class="btn" id="toDay2">Проснуться ☀️</button>
+  </div>
+</section>
+
+<!-- ================= ФИНАЛ ================= -->
+<section class="screen" id="final">
+  <div class="center glass">
+    <h1>Ты прошла всё, принцесса 🏴‍☠️</h1>
+    <p>Два дня — мало, нам бы недельку.<br>Но это только начало.</p>
+    <small>всё, что ты выиграла:</small>
+    <div id="coupons"></div>
+    <div class="grand">
+      <div style="font-size:12px;font-weight:900;letter-spacing:2px;opacity:.85">🏆 ГЛАВНЫЙ ПРИЗ</div>
+      <div class="tt">Кот. Одна штука.</div>
+      <div class="ds">Крутой, милый, в очках. Обнимает, носит пакеты, чинит всё, что ломается.<br>Забирать или нет — решаешь ты. Он, если что, очень за 😼</div>
+    </div>
+    <p style="font-size:16px">Ты мне очень нравишься, и это уже не игра.<br>Чаще улыбаться — чаще кот.<br><b>Жоржик</b></p>
+    <div class="restart" id="restart">пройти заново</div>
+  </div>
+</section>
+
+<div id="stage"><div class="panel" id="panel"></div></div>
+
+<script>
+/* ============================================================
+   ТЕКСТЫ — всё можно менять прямо здесь
+   ============================================================ */
+const mG = (x, y, c = '', s = '') => `<g class="${c}" style="${s}"><use href="#chG" x="${x}" y="${y}" width="34" height="91"/></g>`;
+const mG0 = (x, y, c = '', s = '') => `<g class="${c}" style="${s}"><use href="#chG0" x="${x}" y="${y}" width="34" height="91"/></g>`;
+const mM = (x, y, c = '', s = '') => `<g class="${c}" style="${s}"><use href="#chM" x="${x}" y="${y}" width="40" height="90"/></g>`;
+const up = (x, y, e, d, sz = 16) => `<text x="${x}" y="${y}" font-size="${sz}" class="a-up" style="animation-delay:${d}s">${e}</text>`;
+const fall = (x, e, d) => `<text x="${x}" y="0" font-size="13" class="a-fall" style="animation-delay:${d}s">${e}</text>`;
+const stars = (n, seed) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 73 + seed * 31) % 320}" cy="${(i * 37 + seed * 17) % 70}" r="${.6 + (i % 3) * .4}" fill="#fff" opacity=".8"/>`).join('');
+
+const SCENES = {
+  bouquet: () => `
+    <rect width="320" height="190" fill="#2a1650"/><rect width="320" height="120" fill="#7a3a8c" opacity=".55"/><rect y="90" width="320" height="80" fill="#ff9a7a" opacity=".25"/>
+    ${stars(14, 1)}<circle cx="46" cy="38" r="15" fill="#ffe2b0"/>
+    <rect x="172" y="50" width="140" height="120" rx="4" fill="#24143c"/>
+    <path d="M166 50 h152 l-8 22 h-136z" fill="#ff7fb3"/><path d="M186 50 h20 l-3 22 h-20z M226 50 h20 l-1 22 h-20z M266 50 h20 l2 22 h-20z" fill="#fff" opacity=".55"/>
+    <text x="242" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#ffd98a" letter-spacing="2">ЦВЕТЫ</text>
+    <rect x="182" y="84" width="74" height="58" rx="5" fill="#ffe6a8"/><text x="219" y="124" text-anchor="middle" font-size="26">🌷🌸</text>
+    <rect x="268" y="92" width="34" height="78" rx="3" fill="#4a2c66"/><circle cx="274" cy="132" r="2" fill="#ffd98a"/>
+    <rect y="170" width="320" height="20" fill="#150c28"/>
+    ${mM(56, 84, 'a-bob')}
+    <g class="a-walk" style="--dx:170px"><g class="a-step">${mG(112, 83)}</g><text x="94" y="142" font-size="27" class="a-pulse">💐</text></g>
+    ${up(92, 84, '💗', 2.6)}${up(108, 76, '💕', 3.4)}${up(80, 90, '✨', 4.1)}
+    ${fall(40, '🌸', 0)}${fall(150, '🌸', 1.3)}${fall(250, '🌸', 2.4)}${fall(300, '🌸', .7)}`,
+
+  hugs: () => `
+    <rect width="320" height="190" fill="#3b2a66"/><rect y="150" width="320" height="40" fill="#5a3f7a"/>
+    <rect x="24" y="24" width="84" height="74" rx="6" fill="#0f1438"/><circle cx="82" cy="46" r="10" fill="#fff4dc"/>
+    <circle cx="40" cy="40" r="1.2" fill="#fff"/><circle cx="56" cy="70" r="1" fill="#fff"/><circle cx="96" cy="78" r="1.2" fill="#fff"/><path d="M66 24 v74 M24 61 h84" stroke="#5a3f7a" stroke-width="3"/>
+    <rect x="258" y="46" width="46" height="106" rx="3" fill="#2a1c4a"/><circle cx="266" cy="100" r="2.5" fill="#ffd98a"/>
+    <rect x="150" y="36" width="80" height="6" rx="3" fill="#2a1c4a"/><g class="a-peek"><text x="176" y="36" font-size="22">🐊</text></g>
+    <ellipse cx="160" cy="174" rx="80" ry="8" fill="#ff8fbd" opacity=".35"/>
+    ${mM(92, 84, 'a-meetL')}${mG(196, 83, 'a-meetR')}
+    <text x="146" y="74" font-size="26" class="a-late">💗</text>
+    ${up(130, 80, '💕', 3.2)}${up(176, 78, '💞', 3.9)}${up(154, 60, '✨', 4.5)}
+    <text x="22" y="140" font-size="12" font-weight="900" fill="#ffd98a" class="a-late">⏱ 5:00</text>`,
+
+  rave: () => `
+    <rect width="320" height="190" fill="#0d0620"/>
+    <g class="a-swing"><path d="M160 18 L60 190 L120 190Z" fill="#ff4fa0" opacity=".3"/><path d="M160 18 L200 190 L270 190Z" fill="#6c8cff" opacity=".3"/></g>
+    <g class="a-swing" style="animation-duration:2.3s;animation-direction:alternate-reverse"><path d="M160 18 L10 190 L50 190Z" fill="#ffd36b" opacity=".25"/><path d="M160 18 L280 190 L320 190Z" fill="#7dffb0" opacity=".25"/></g>
+    <text x="160" y="30" text-anchor="middle" font-size="26" class="a-spin">🪩</text>
+    ${[0,1,2,3,4,5,6,7].map(i => `<rect x="${i*40}" y="168" width="40" height="22" fill="${['#ff4fa0','#6c8cff','#ffd36b','#7dffb0'][i%4]}" opacity=".55" class="a-blink" style="animation-delay:${i*.13}s"/>`).join('')}
+    <rect x="246" y="118" width="70" height="8" rx="3" fill="#3a2460"/><text x="252" y="116" font-size="18">🍹🍹</text>
+    ${mM(104, 80, 'a-dance')}${mG(164, 79, 'a-dance', 'animation-delay:.2s')}
+    ${up(60, 110, '🎵', 0, 18)}${up(240, 100, '🎶', .9, 18)}${up(150, 80, '💗', 1.7)}${up(30, 90, '🎵', 2.2, 14)}
+    <text x="160" y="62" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" class="a-blink" style="animation-duration:.42s">ТУЦ · ТУЦ · ТУЦ</text>`,
+
+  secret: () => `
+    <rect width="320" height="190" fill="#2a0f2e"/><rect y="150" width="320" height="40" fill="#42183f"/>
+    <rect x="126" y="34" width="68" height="118" rx="4" fill="#5a2348" stroke="#7a3360" stroke-width="3"/><circle cx="184" cy="96" r="3" fill="#ffd98a"/>
+    <rect x="126" y="148" width="68" height="4" fill="#ffb3d0" class="a-blink" style="animation-duration:1.2s"/>
+    <g class="a-swing" style="animation-duration:1.1s"><path d="M160 58 l-14 16 M160 58 l14 16" stroke="#ffd98a" stroke-width="1.5"/><rect x="132" y="74" width="56" height="22" rx="4" fill="#fff4dc"/>
+      <text x="160" y="83" text-anchor="middle" font-size="6.5" font-weight="900" fill="#b0185f">НЕ</text><text x="160" y="92" text-anchor="middle" font-size="6.5" font-weight="900" fill="#b0185f">БЕСПОКОИТЬ</text></g>
+    ${up(140, 150, '💗', 0)}${up(170, 150, '🔥', .6)}${up(156, 150, '💋', 1.2)}${up(186, 150, '💗', 1.8)}${up(128, 150, '🔥', 2.3)}
+    <text x="52" y="150" font-size="24">🐊</text><text x="50" y="136" font-size="15" class="a-late" style="animation-delay:1.4s">🙈</text>
+    <g class="a-curL"><rect x="0" y="0" width="163" height="190" fill="#b3122e"/><path d="M20 0 v190 M60 0 v190 M100 0 v190 M140 0 v190" stroke="#7a0a1e" stroke-width="5" opacity=".6"/></g>
+    <g class="a-curR"><rect x="157" y="0" width="163" height="190" fill="#b3122e"/><path d="M180 0 v190 M220 0 v190 M260 0 v190 M300 0 v190" stroke="#7a0a1e" stroke-width="5" opacity=".6"/></g>
+    <g class="a-cens"><rect x="70" y="68" width="180" height="54" rx="10" fill="#120610" stroke="#ffd98a" stroke-width="2"/>
+      <text x="160" y="92" text-anchor="middle" font-size="17" font-weight="900" fill="#ffd98a" letter-spacing="3">ЦЕНЗУРА</text>
+      <text x="160" y="110" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">продолжение только вживую 😏</text></g>`,
+
+  morning: () => `
+    <rect width="320" height="190" fill="#ffe9d6"/><rect y="150" width="320" height="40" fill="#e9c9a8"/>
+    <rect x="22" y="20" width="92" height="76" rx="6" fill="#bfe6ff"/><circle cx="60" cy="52" r="15" fill="#fff3b0" class="a-pulse" style="animation-duration:2s"/><circle cx="60" cy="52" r="10" fill="#ffd95a"/>
+    <path d="M68 20 v76 M22 58 h92" stroke="#fff" stroke-width="3"/><path d="M22 20 q14 40 0 76z M114 20 q-14 40 0 76z" fill="#ff9cc4" opacity=".8"/>
+    <rect x="20" y="126" width="150" height="38" rx="8" fill="#fff"/><rect x="16" y="104" width="12" height="62" rx="4" fill="#b98a66"/>
+    <rect x="30" y="112" width="44" height="22" rx="10" fill="#ffd3e6"/>
+    ${mM(46, 60)}
+    <path d="M20 132 q75 -16 150 0 v32 h-150z" fill="#ff9cc4"/><path d="M20 140 q75 -14 150 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+    <rect x="176" y="130" width="30" height="34" rx="3" fill="#b98a66"/><text x="180" y="128" font-size="15">👓</text>
+    <g class="a-wob"><g class="a-step" style="animation-iteration-count:9">${mG0(214, 78)}</g><text x="200" y="128" font-size="19">☕</text><text x="238" y="74" font-size="14" class="a-blink" style="animation-duration:1s">❓</text></g>
+    ${up(120, 110, '💤', 0, 13)}${up(150, 96, '💗', 3.6)}${up(100, 90, '☀️', 4.2, 13)}`,
+
+  sea: () => `
+    <rect width="320" height="190" fill="#8fd0ff"/><rect width="320" height="60" fill="#5fb0f0" opacity=".6"/>
+    <circle cx="262" cy="36" r="18" fill="#fff3b0"/><circle cx="262" cy="36" r="12" fill="#ffd95a"/>
+    <ellipse cx="70" cy="34" rx="34" ry="10" fill="#fff" opacity=".85"/><ellipse cx="96" cy="28" rx="22" ry="9" fill="#fff" opacity=".85"/><ellipse cx="190" cy="50" rx="26" ry="7" fill="#fff" opacity=".7"/>
+    <path d="M0 96 L40 74 L80 92 L130 66 L190 94 L250 72 L320 96Z" fill="#6f8fc8" opacity=".7"/>
+    <rect y="94" width="320" height="60" fill="#2f86c8"/>
+    <path d="M0 108 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".5" class="a-bob"/>
+    <path d="M0 128 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".4" class="a-bob" style="animation-delay:.6s"/>
+    <g class="a-sail"><g class="a-bob"><text x="0" y="118" font-size="26">⛵</text></g></g>
+    <text x="200" y="70" font-size="14" class="a-bob" style="animation-duration:.6s">🕊️</text>
+    <rect y="150" width="320" height="40" fill="#e6d2b8"/><path d="M0 132 h320" stroke="#fff" stroke-width="4"/>${[0,1,2,3,4,5,6,7,8].map(i => `<rect x="${i*40+2}" y="132" width="4" height="22" fill="#fff"/>`).join('')}
+    ${mM(110, 84, 'a-bob')}${mG(160, 83)}
+    <g class="a-pulse" style="animation-duration:1.3s"><rect x="196" y="78" width="76" height="26" rx="12" fill="#fff"/><text x="234" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#2d3b64">дизель ⚙️ бла-бла</text></g>
+    <text x="96" y="80" font-size="13" font-weight="900" fill="#b0185f">⏱ 1:00</text>
+    <rect width="320" height="190" fill="#fff" class="a-flash" opacity="0"/><text x="140" y="110" font-size="22" class="a-late" style="animation-delay:3.4s">📸</text>`,
+
+  candy: () => `
+    <rect width="320" height="190" fill="#fff3e0"/><rect y="160" width="320" height="30" fill="#e0c9a6"/>
+    <rect x="150" y="26" width="160" height="134" rx="6" fill="#ffe0ec"/><path d="M150 70 h160 M150 114 h160" stroke="#ff9cc4" stroke-width="5"/>
+    ${[0,1,2,3].map(i => `<rect x="${160+i*37}" y="40" width="28" height="28" rx="5" fill="#fff" stroke="#ff4f6a" stroke-width="2"/><rect x="${164+i*37}" y="48" width="20" height="12" rx="5" fill="#7a4a2a"/><rect x="${167+i*37}" y="51" width="14" height="3" rx="1.5" fill="#f3d9b0"/>`).join('')}
+    <text x="162" y="108" font-size="20">&#160;&#160;&#160;&#160;🧁🍮</text><text x="162" y="152" font-size="20">🍩🍰🍓🥐</text>
+    <text x="230" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#b0185f" letter-spacing="2">СЛАДКОЕ</text>
+    ${mM(42, 76, 'a-bob')}${mG(104, 75)}<text x="128" y="150" font-size="20">🛍️</text>
+    <g class="a-eat"><rect x="175" y="94" width="22" height="12" rx="5" fill="#7a4a2a"/><rect x="178" y="97" width="16" height="3" rx="1.5" fill="#f3d9b0"/></g>
+    <g class="a-keep"><rect x="195" y="94" width="22" height="12" rx="5" fill="#7a4a2a"/><rect x="198" y="97" width="16" height="3" rx="1.5" fill="#f3d9b0"/></g>
+    <text x="42" y="138" font-size="20" class="a-late" style="animation-delay:4.2s">💝</text>
+    <text x="66" y="70" font-size="14" class="a-late" style="animation-delay:2.8s">😋</text>
+    ${up(60, 80, '💗', 4.4)}${up(84, 74, '✨', 5)}`,
+
+  perron: () => `
+    <rect width="320" height="190" fill="#1a1245"/><rect width="320" height="110" fill="#b8507a" opacity=".45"/><rect y="70" width="320" height="50" fill="#ffb07a" opacity=".35"/>
+    ${stars(12, 4)}
+    <rect x="-10" y="70" width="340" height="84" rx="16" fill="#eef1f7"/><rect x="-10" y="126" width="340" height="8" fill="#d8344a"/><rect x="-10" y="136" width="340" height="3" fill="#2b6fd6"/>
+    ${[0,1,2,3,4,5].map(i => `<rect x="${10+i*54}" y="86" width="40" height="26" rx="5" fill="#ffe6a8"/>`).join('')}
+    <rect y="154" width="320" height="36" fill="#463859"/><rect y="154" width="320" height="4" fill="#ffcf3a"/>
+    ${mM(124, 70, 'a-meetL', '--mx:8px')}${mG(164, 69, 'a-meetR', '--mx:-8px')}
+    <g class="a-late" style="animation-delay:1.6s">${up(150, 70, '💌', 1.8, 20)}</g>${up(140, 66, '💗', 3)}${up(170, 62, '💕', 3.8)}
+    <g><rect x="218" y="14" width="92" height="46" rx="10" fill="#120b26" stroke="#ffd98a" stroke-width="1.5"/>
+      <text x="264" y="30" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffd98a" letter-spacing="1">ДОЛГОВ ОСТАЛОСЬ</text>
+      <text id="cnt" x="264" y="52" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">106</text></g>`
+};
+
+const DAYS = [
+  { title: "День 1", theme: "evening", sub: "Крути колесо, принцесса. Что выпадет — то и делаем 😏", tasks: [
+    { e: "💐", name: "Первый букет 2.0", place: "📍 Цветочный по дороге с вокзала", scene: "bouquet",
+      lead: "Первый букет до тебя еле добрался. Второй ты получишь из рук в руки.",
+      quiz: [
+        { q: "Если цветы не пахнут, то это…", a: ["Просто дешёвые цветы", "Не цветы", "Модный минимализм"], c: 1 },
+        { q: "Какие цветы мне тебе больше никогда не дарить?", a: ["Анемоны", "Гипсофилы", "Ранункулюсы"], c: 1 },
+        { q: "Что ты сказала про мой первый букет?", a: ["«Мне очень приятно»", "«Верни деньги»", "«Лучше бы шаурму»"], c: 0 } ],
+      talk: [["me", "Это тебе. Лично в руки, без курьеров."], ["you", "Пахнут?"], ["me", "Нюхал каждый. Гипсофил нет, клянусь."]],
+      todo: "ты выбираешь цветы носом, я несу. Курьеры в этот раз не участвуют.",
+      prize: { k: "coupon", t: "Букет без повода", d: "Один пахнущий букет в любой день, когда ты захочешь. Гипсофилы исключены." } },
+    { e: "🤗", name: "Обнимашки-реванш", place: "📍 Наша квартира на два дня", scene: "hugs",
+      lead: "В прошлый раз я весь вечер хотел тебя обнять и стеснялся. Больше так не будет.",
+      quiz: [
+        { q: "Кто охраняет мою квартиру от недугов?", a: ["Сигнализация", "Твой крокодильчик", "Сосед"], c: 1 },
+        { q: "Как тебя называть нельзя, аж зубы сводит?", a: ["Принцесса", "Зайка", "Солнышко"], c: 2 },
+        { q: "Какой я на самом деле под «обёрткой»?", a: ["Серьёзный и строгий", "Милый и нежный котик", "Сонный ворчун"], c: 1 } ],
+      talk: [["me", "Можно тебя обнять?"], ["you", "Ты ещё спрашиваешь?"], ["me", "В этот раз не стесняюсь. Засекай пять минут."]],
+      todo: "обнимаемся сразу у порога, минимум 5 минут. Телефоны лежат в другой комнате.",
+      prize: { k: "gift", e: "🧸", t: "Пара для крокодильчика", d: "Мягкий зверь лично тебе. Чтобы было кого обнимать, пока я в Анапе." } },
+    { e: "🪩", name: "Туц-туц-туц", place: "📍 Бар или клуб, где громко и весело", scene: "rave",
+      lead: "Ты видела, как я танцую «типа мне всё равно». Теперь станцуй со мной.",
+      quiz: [
+        { q: "Какая песня напоминает мне о тебе?", a: ["«Девочка с рэп концерта»", "«Седая ночь»", "«Малиновая лада»"], c: 0 },
+        { q: "Сколько коктейлей я сделал за тебя в прошлый раз?", a: ["Один", "Два", "Пять"], c: 1 },
+        { q: "Кто из нас «безбашенные»?", a: ["Только ты", "Только я", "Оба 💀"], c: 2 } ],
+      talk: [["you", "Опять танцуешь, типа тебе всё равно?"], ["me", "Мне не всё равно. Я на тебя смотрю."], ["you", "Туц-туц?"], ["me", "Туц-туц-туц."]],
+      todo: "танцуем и смотрим друг другу в глаза, ты в этот раз не отворачиваешься. С меня два коктейля.",
+      prize: { k: "kit", e: "🍕", t: "Набор после «туц-туц»", items: ["Ночная пицца, ты её любишь", "Моя куртка тебе на плечи", "Вода и такси с меня"] } },
+    { e: "🔥", name: "Секретная карта 18+", place: "📍 Там, где только ты и я", scene: "secret",
+      lead: "Ты сама написала: «это первое, с чего бы мы начали, котёнок».",
+      quiz: [
+        { q: "Главное правило этой карты?", a: ["Быстро и для галочки", "С душой и с желанием", "Как в кино"], c: 1 },
+        { q: "Как ты меня назвала, когда я написал «хочу хочу»?", a: ["Избалованный мальчик", "Наглый кот", "Бедный курсант"], c: 0 },
+        { q: "В каком костюме ты показалась мне так, что я до сих пор не отошёл?", a: ["Горничной 🔥", "Деда Мороза", "Водолаза"], c: 0 } ],
+      talk: [["you", "Осмелился, котёнок?"], ["me", "Осмелился."], ["sys", "Дальше сцену вырезали. Продолжение ты увидишь только вживую 😏"]],
+      todo: "никуда не спешим. С душой и с желанием, как ты любишь.",
+      prize: { k: "coupon", t: "Одно твоё желание", d: "Любое. Ты говоришь — избалованный мальчик не спорит и делает." } }
+  ]},
+  { title: "День 2", theme: "morning", sub: "Доброе утро, зайка. Колесо по тебе соскучилось ☀️", tasks: [
+    { e: "☕", name: "Утро слепого и милого", place: "📍 Наша квартира, кровать", scene: "morning",
+      lead: "Ты просыпаешься, а я без очков уже несу тебе кофе. Наверное, тебе.",
+      quiz: [
+        { q: "Какой я без очков?", a: ["Строгий", "Слепой и милый", "Невидимый"], c: 1 },
+        { q: "Что я думал тем утром, пока ты ходила в своём наряде?", a: ["«Где мои носки»", "«Как же хорошо»", "«Пора на пары»"], c: 1 },
+        { q: "Какой кофе мне тебе нести?", a: ["Чёрный без сахара", "Раф на кокосовом молоке", "Три в одном"], c: 1 } ],
+      talk: [["me", "Доброе утро, принцесса. Это раф на кокосовом. Кажется."], ["you", "Ты что, без очков?"], ["me", "Слепой и милый. Тебя найду на ощупь."]],
+      todo: "ты лежишь и улыбаешься, я несу кофе. Потом обнимаю тебя крепко, как тем утром.",
+      prize: { k: "kit", e: "☕", t: "Утренний набор", items: ["Раф на кокосовом молоке", "Что-нибудь мягкое и сладкое", "Объятие без будильника"] } },
+    { e: "🌊", name: "Капитан и механик", place: "📍 Морской вокзал и набережная", scene: "sea",
+      lead: "Ты капитан, я механик. Идём смотреть на наше море.",
+      quiz: [
+        { q: "Кем ты мечтала стать в детстве?", a: ["Врачом", "Пиратом 🏴‍☠️", "Певицей"], c: 1 },
+        { q: "А кем мечтал стать я?", a: ["Машинистом", "Космонавтом", "Блогером"], c: 0 },
+        { q: "Как ты записала меня в телефоне?", a: ["Георгий", "Жоржик", "Механик"], c: 1 } ],
+      talk: [["me", "Смотри, вон у того судна дизель…"], ["you", "У тебя минута, механик."], ["me", "…а красивее всего тут ты."], ["you", "Зачёт."]],
+      todo: "ты засекаешь минуту, я умничаю про корабли. Перебивать меня можно только поцелуем. Потом фото у моря.",
+      prize: { k: "gift", e: "📸", t: "Наше фото у моря", d: "Распечатаю и подпишу от руки. Чтобы ты тоже «запоминала таким»." } },
+    { e: "🍬", name: "Законы общага", place: "📍 Ближайший магазин", scene: "candy",
+      lead: "Ты казачка, а у казачек с конфетами разговор короткий.",
+      quiz: [
+        { q: "Что ты сделала со склеенной конфетой?", a: ["Хранишь до сих пор", "Съела в тот же момент", "Выбросила"], c: 1 },
+        { q: "Какие сладости тебе нравятся больше всего?", a: ["Твёрдые, как гранит науки", "Такие все мягкие", "Кислые до слёз"], c: 1 },
+        { q: "Какие батончики ты любишь?", a: ["Baby Fox 🦊", "Raffaello (нет, я уже понял)", "Гематоген"], c: 0 } ],
+      talk: [["you", "Один съем прямо сейчас."], ["me", "А второй?"], ["you", "Второй сохраню. Законы общага."], ["me", "Понял. Несу пакет."]],
+      todo: "ты выбираешь всё мягкое и сладкое, что хочешь. Baby Fox берём обязательно: один ешь сразу, один оставляешь на память.",
+      prize: { k: "gift", e: "🦊", t: "Коробка Baby Fox", d: "Целая коробка твоих батончиков. Я запомнил: тебе нравится «такое всё мягкое»." } },
+    { e: "💌", name: "Пара слов на перроне", place: "📍 Перрон, перед моим поездом", scene: "perron",
+      lead: "В записке была пара слов. Остальное я скажу тебе вслух.",
+      quiz: [
+        { q: "Что ты сказала, когда у меня был завал с учёбой?", a: ["«Ну ты и дурацкий»", "«Я не сомневаюсь в тебе, кот»", "«Сам виноват»"], c: 1 },
+        { q: "Сколько долгов было на девять человек?", a: ["16", "106", "9"], c: 1 },
+        { q: "Чаще улыбаться — это…", a: ["Чаще кот", "Чаще фото", "Чаще кофе"], c: 0 } ],
+      talk: [["me", "В записку всё не влезло. Ты мне очень нравишься. Очень."], ["you", "А долги?"], ["me", "Закрою с первого раза. Ты же во мне не сомневаешься."], ["you", "Не сомневаюсь, кот."]],
+      todo: "я говорю тебе то, что не влезло в записку. А ты обещаешь не слушать тех, кто подсмеивается: ты сильнее и умнее их всех.",
+      prize: { k: "coupon", t: "Настоящее письмо", d: "Бумажное, от руки, с маркой. Придёт, когда ты не ждёшь." } }
+  ]}
+];
+const PRAISE = ["Умница, зайка 💗", "Правильно! Кот гордится 😼", "Точно в цель 🎯", "Ты всё помнишь ✨", "Йес, принцесса 💋", "Вот за это ты мне и нравишься", "Сто из ста, казачка 🏆", "Я знал, что ты знаешь", "Мур 😻", "Капитан не ошибается 🏴‍☠️", "Красиво ответила. Как и всё, что ты делаешь", "Жоржик хлопает в ладоши 👏", "В самое сердечко 💘", "Ну ты и умная, я в шоке"];
+const TEASE = ["Мимо, зайка 😜", "Кот обиделся 🥺", "Попробуй ещё, принцесса", "Неа 🙈 подумай ещё", "Тёплооо… но нет", "Ты шо дурацкая? 😄 Ещё раз", "Механик в шоке ⚙️", "Так, казачка, соберись", "Почти! Но нет", "Я всё запомнил, а ты? 👀", "Холодно, как в Анапе зимой 🥶", "Не-а. Но ты всё равно красивая", "Мяу? Нет, не мяу", "Подсказка: я бы так не сказал 😼"];
+const AFTER = ["Это уже твоё. Остальное случится в Сочи 🌴", "Забирай. А то, что было в сценке, сделаем вместе.", "Твоё по праву. Вживую будет ещё лучше.", "Честно заработала, принцесса. Жду тебя на платформе 🚆", "Клади в копилку и улыбнись. Чаще кот 😼", "Запомни этот приз. Я про него точно не забуду.", "Одной картой меньше, одной причиной приехать больше."];
+const CARDCOL = { bouquet: ["#ff9ac4", "#ff4f8f"], hugs: ["#c79bff", "#7b4fe0"], rave: ["#7de3ff", "#b04fe0"], secret: ["#ff8a7a", "#c2184f"], morning: ["#ffd08a", "#ff8a4f"], sea: ["#8fd8ff", "#2f7fd6"], candy: ["#ffb3d6", "#b06a3a"], perron: ["#ffb07a", "#7b4fe0"] };
+
+/* ============================================================
+   ФОН: панорама Сочи (небо, горы, море, пальмы, маяк, яхта)
+   ============================================================ */
+const cv = document.getElementById('bg'), ctx = cv.getContext('2d');
+let W = 0, H = 0, HOR = 0;
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+  const w = Math.round(r.width) || innerWidth, h = Math.round(r.height) || innerHeight;
+  if (w === W && h === H) return;
+  W = w; H = h; HOR = H * .6; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', resize); setInterval(resize, 600); resize();
+
+const PAL = {
+  evening: { top: '#141040', mid: '#7a3a8c', hor: '#ff9a7a', sea1: '#6a4590', sea2: '#1d1444', m1: '#4a3274', m2: '#2a1c50', sun: '#ffe0a8', glow: '#ff8a5c', shine: '#ffc79a', sil: '#0e0720', sx: .2, sy: .5, sr: .06, stars: .55, lights: .9, cloud: .16 },
+  night:   { top: '#04061a', mid: '#121848', hor: '#39408a', sea1: '#1c2458', sea2: '#070a20', m1: '#161c46', m2: '#0c1030', sun: '#fff6e0', glow: '#9fb0ff', shine: '#cfd8ff', sil: '#03030c', sx: .78, sy: .16, sr: .045, stars: 1, lights: 1, cloud: .06 },
+  morning: { top: '#4f8fe0', mid: '#ffc0b0', hor: '#fff0c8', sea1: '#79c2e6', sea2: '#2a6aa6', m1: '#8a9ad0', m2: '#5f70b0', sun: '#fffbe6', glow: '#ffd98a', shine: '#fff6d0', sil: '#1e2c58', sx: .74, sy: .44, sr: .07, stars: 0, lights: 0, cloud: .5 },
+  final:   { top: '#2a1250', mid: '#e2586f', hor: '#ffcf73', sea1: '#9a4f7c', sea2: '#2e1946', m1: '#5e2c6e', m2: '#3a1a52', sun: '#ffe38a', glow: '#ff8a4c', shine: '#ffd68a', sil: '#16081f', sx: .5, sy: .52, sr: .09, stars: .25, lights: .7, cloud: .22 }
+};
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const parseP = p => { const o = {}; for (const k in p) o[k] = typeof p[k] === 'string' ? hex(p[k]) : p[k]; return o; };
+const lerpP = (a, b, k) => { const o = {}; for (const key in a) o[key] = typeof a[key] === 'number' ? a[key] + (b[key] - a[key]) * k : a[key].map((v, i) => v + (b[key][i] - v) * k); return o; };
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let pFrom = parseP(PAL.evening), pTo = pFrom, pK = 1, pT0 = 0, P = pFrom, themeName = 'evening';
+function setTheme(n) { if (n === themeName) return; themeName = n; pFrom = P; pTo = parseP(PAL[n]); pK = 0; pT0 = performance.now(); }
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick0 = a => a[(Math.random() * a.length) | 0];
+const starsBg = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), p: rnd(0, 6), s: rnd(.5, 2), r: rnd(.4, 1.6) }));
+const clouds = Array.from({ length: 6 }, (_, i) => ({ x: Math.random(), y: rnd(.08, .42), s: rnd(.7, 1.5), v: rnd(.004, .012) }));
+const lights = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), p: rnd(0, 6), c: Math.random() < .25 }));
+const hearts = [], sparks = [];
+const orbs = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(.05, .14), h: pick0([330, 290, 40, 200, 350]), p: rnd(0, 6), v: rnd(.15, .4) }));
+const flies = Array.from({ length: 26 }, () => ({ x: Math.random(), y: rnd(.55, 1), p: rnd(0, 6), s: rnd(.4, 1.1) }));
+let heartRate = .55, fireworks = false, shooting = null;
+
+const ridge = (x, s, f) => (1 - Math.abs(Math.sin(x * f + s))) * .6 + (1 - Math.abs(Math.sin(x * f * 2.3 + s * 2.1))) * .3 + Math.sin(x * f * 5 + s) * .05 + .08;
+function mountains(seed, f, amp, col) {
+  ctx.beginPath(); ctx.moveTo(0, HOR + 2);
+  for (let x = 0; x <= W + 6; x += 6) ctx.lineTo(x, HOR - amp * ridge(x / H, seed, f));
+  ctx.lineTo(W, HOR + 2); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+}
+function palm(bx, by, h, lean, t, col) {
+  const tx = bx + lean * h * .28, ty = by - h;
+  ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineWidth = h * .034;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + lean * h * .02, by - h * .55, tx, ty); ctx.stroke();
+  ctx.fillStyle = col;
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI / 2 + (i - 4) * .44 + Math.sin(t * .9 + i * 1.3) * .05, L = h * (.44 - .025 * Math.abs(i - 4));
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L + L * .5;
+    const cx = tx + Math.cos(a) * L * .6, cy = ty + Math.sin(a) * L * .6 - L * .1;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(cx, cy - L * .1, ex, ey); ctx.quadraticCurveTo(cx, cy + L * .16, tx, ty); ctx.fill();
+  }
+}
+function heartPath(x, y, s) {
+  ctx.beginPath(); ctx.moveTo(x, y + s * .3);
+  ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .78, x, y + s);
+  ctx.bezierCurveTo(x, y + s * .78, x + s * .5, y + s * .6, x + s * .5, y + s * .3); ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); ctx.fill();
+}
+function burst(x, y, n = 60) {
+  const hue = [40, 340, 20, 300, 190][(Math.random() * 5) | 0];
+  for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), v = rnd(40, 200); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, d: rnd(.45, .9), hue: hue + rnd(-15, 15) }); }
+}
+
+let T = 0, last = performance.now(), hAcc = 0, fAcc = 0;
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now; T += dt;
+  if (pK < 1) { pK = Math.min(1, (now - pT0) / 2600); P = lerpP(pFrom, pTo, ease(pK)); if (pK >= 1) P = pTo; }
+
+  // небо
+  let g = ctx.createLinearGradient(0, 0, 0, HOR);
+  g.addColorStop(0, rgb(P.top)); g.addColorStop(.62, rgb(P.mid)); g.addColorStop(1, rgb(P.hor));
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, HOR + 2);
+
+  // звёзды
+  if (P.stars > .01) for (const s of starsBg) {
+    s.p += dt * s.s; ctx.globalAlpha = P.stars * (.25 + .7 * (.5 + .5 * Math.sin(s.p))) * (1 - s.y * .7);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, s.y * HOR * .95, s.r, 0, 7); ctx.fill();
+  }
+  // падающая звезда
+  if (P.stars > .5 && !shooting && Math.random() < dt * .12) shooting = { x: rnd(0, W * .6), y: rnd(0, HOR * .3), l: 0 };
+  if (shooting) {
+    shooting.l += dt; const k = shooting.l / 1, x = shooting.x + k * W * .45, y = shooting.y + k * HOR * .25;
+    const sg = ctx.createLinearGradient(x, y, x - 110, y - 55); sg.addColorStop(0, `rgba(255,255,255,${(1 - k) * .9})`); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 1; ctx.strokeStyle = sg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 110, y - 55); ctx.stroke();
+    if (k >= 1) shooting = null;
+  }
+  ctx.globalAlpha = 1;
+
+  // солнце / луна
+  const sx = W * P.sx, sy = H * P.sy, sr = Math.min(W, H) * P.sr;
+  g = ctx.createRadialGradient(sx, sy, sr * .3, sx, sy, sr * 7);
+  g.addColorStop(0, rgb(P.glow, .6)); g.addColorStop(.4, rgb(P.glow, .18)); g.addColorStop(1, rgb(P.glow, 0));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HOR + 2);
+  ctx.fillStyle = rgb(P.sun); ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill();
+
+  // облака
+  for (const c of clouds) {
+    c.x += c.v * dt; if (c.x > 1.3) c.x = -.3;
+    const cx = c.x * W, cy = c.y * HOR, s = c.s * Math.min(W, 520) * .14;
+    ctx.fillStyle = rgb([255, 255 - (255 - P.glow[1]) * .3, 255 - (255 - P.glow[2]) * .3], P.cloud);
+    for (const [ox, oy, rx, ry] of [[0, 0, 1, .32], [-.55, .08, .6, .24], [.6, .06, .7, .26], [.15, -.16, .55, .28]]) { ctx.beginPath(); ctx.ellipse(cx + ox * s, cy + oy * s, rx * s, ry * s, 0, 0, 7); ctx.fill(); }
+  }
+
+  // горы
+  mountains(1.7, 2.6, H * .2, rgb(P.m1));
+  ctx.fillStyle = 'rgba(255,255,255,.1)'; // дымка
+  ctx.fillRect(0, HOR - H * .05, W, H * .05);
+  mountains(4.2, 3.9, H * .1, rgb(P.m2));
+
+  // огни города
+  if (P.lights > .02) for (const l of lights) {
+    l.p += dt * 2; const a = P.lights * (.5 + .5 * Math.sin(l.p * (l.c ? 1 : .4)));
+    ctx.globalAlpha = a; ctx.fillStyle = l.c ? '#ff9ec7' : '#ffe2a0';
+    ctx.fillRect(l.x * W, HOR - 2 - l.y * H * .035, 2, 2);
+  }
+  ctx.globalAlpha = 1;
+
+  // море
+  g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, rgb(P.sea1)); g.addColorStop(1, rgb(P.sea2));
+  ctx.fillStyle = g; ctx.fillRect(0, HOR, W, H - HOR);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 28; i++) {
+    const yy = HOR + (H - HOR) * (i / 28) + 3, sp = sr * (.8 + (i / 28) * 4), fl = .5 + .5 * Math.sin(T * 3 + i * 1.7);
+    ctx.globalAlpha = (.07 + fl * .14) * (1 - i / 32); ctx.fillStyle = rgb(P.shine);
+    ctx.beginPath(); ctx.ellipse(sx + Math.sin(T + i) * sp * .3, yy, sp * (.3 + fl * .5), 1.4 + i * .09, 0, 0, 7); ctx.fill();
+  }
+  if (P.lights > .02) for (let i = 0; i < lights.length; i += 2) { // отражения огней
+    const l = lights[i]; ctx.globalAlpha = P.lights * .16 * (.5 + .5 * Math.sin(l.p)); ctx.fillStyle = '#ffe2a0';
+    ctx.fillRect(l.x * W, HOR + 2, 2, 10 + l.y * 26);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 7; i++) {
+    const d = (i + .5) / 7, y0 = HOR + (H - HOR) * d * d; ctx.globalAlpha = .05 + d * .1; ctx.beginPath();
+    for (let x = 0; x <= W + 10; x += 10) { const y = y0 + Math.sin(x * .02 / (1 + d) + T * (1 + d) + i * 2) * (1.5 + d * 5); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // маяк
+  const lx = W * .88, lh = H * .065, lb = HOR + 3;
+  if (P.lights > .05) {
+    const ph = Math.cos(T * 1.3); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = P.lights * .28 * Math.abs(ph);
+    ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.moveTo(lx, lb - lh); ctx.lineTo(lx + ph * W * .7, lb - lh - H * .09); ctx.lineTo(lx + ph * W * .7, lb - lh + H * .05); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1; ctx.fillStyle = rgb(P.sil);
+  ctx.fillRect(lx - W * .12, lb - 3, W * .3, 6);
+  ctx.beginPath(); ctx.moveTo(lx - 6, lb); ctx.lineTo(lx - 3.5, lb - lh); ctx.lineTo(lx + 3.5, lb - lh); ctx.lineTo(lx + 6, lb); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(lx - 4.6, lb - lh * .6, 9.2, lh * .16);
+  ctx.fillStyle = P.lights > .05 ? '#fff3b0' : '#ff6b6b'; ctx.beginPath(); ctx.arc(lx, lb - lh - 3, 3.5, 0, 7); ctx.fill();
+
+  // яхта
+  const yx = ((T * 9) % (W + 240)) - 120, yy = HOR + (H - HOR) * .1 + Math.sin(T * 1.4) * 1.5, ys = Math.max(.7, Math.min(1.2, W / 420));
+  ctx.save(); ctx.translate(yx, yy); ctx.scale(ys, ys); ctx.rotate(Math.sin(T * 1.4) * .04);
+  ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.moveTo(1, -30); ctx.quadraticCurveTo(12, -14, 16, -3); ctx.lineTo(1, -3); ctx.fill();
+  ctx.fillStyle = '#ffd6e8'; ctx.beginPath(); ctx.moveTo(-1, -26); ctx.quadraticCurveTo(-9, -12, -13, -3); ctx.lineTo(-1, -3); ctx.fill();
+  ctx.fillStyle = rgb(P.sil); ctx.beginPath(); ctx.moveTo(-18, -2); ctx.lineTo(20, -2); ctx.lineTo(14, 4); ctx.lineTo(-14, 4); ctx.fill();
+  ctx.restore();
+
+  // пальмы
+  palm(W * .04, H + 12, H * .4, .55, T, rgb(P.sil));
+  palm(W * .16, H + 12, H * .27, -.25, T + 2, rgb(P.sil));
+  palm(W * .98, H + 12, H * .34, -.6, T + 4, rgb(P.sil));
+
+  // боке и светлячки
+  ctx.globalCompositeOperation = 'lighter';
+  for (const o of orbs) {
+    o.p += dt * o.v; const ox = (o.x + Math.sin(o.p) * .05) * W, oy = (o.y + Math.cos(o.p * .8) * .04) * H, or = o.r * Math.min(W, H) * 1.2;
+    const og = ctx.createRadialGradient(ox, oy, 0, ox, oy, or); og.addColorStop(0, `hsla(${o.h},100%,75%,${.1 + .05 * Math.sin(o.p * 2)})`); og.addColorStop(1, `hsla(${o.h},100%,75%,0)`);
+    ctx.globalAlpha = 1; ctx.fillStyle = og; ctx.fillRect(ox - or, oy - or, or * 2, or * 2);
+  }
+  if (P.lights > .05) for (const f of flies) {
+    f.p += dt * f.s; const fx = (f.x + Math.sin(f.p * .7) * .04) * W, fy = (f.y + Math.cos(f.p * .5) * .03) * H;
+    ctx.globalAlpha = P.lights * Math.max(0, Math.sin(f.p * 2.2)) * .9; ctx.fillStyle = '#eaff9a';
+    ctx.beginPath(); ctx.arc(fx, fy, 1.8, 0, 7); ctx.fill(); ctx.globalAlpha *= .3; ctx.beginPath(); ctx.arc(fx, fy, 5, 0, 7); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  // сердечки
+  hAcc += dt;
+  if (hAcc > heartRate) { hAcc = 0; hearts.push({ x: rnd(0, W), y: H + 20, s: rnd(8, 20), v: rnd(22, 50), w: rnd(0, 6), h: rnd(320, 360) }); }
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i]; h.y -= h.v * dt; h.w += dt * 1.5;
+    if (h.y < -30) { hearts.splice(i, 1); continue; }
+    ctx.globalAlpha = .6 * Math.min(1, (H - h.y) / 120) * Math.min(1, h.y / (H * .25));
+    ctx.fillStyle = `hsl(${h.h},95%,72%)`; heartPath(h.x + Math.sin(h.w) * 14, h.y, h.s);
+  }
+  // салют
+  if (fireworks) { fAcc += dt; if (fAcc > 1.1) { fAcc = 0; burst(rnd(W * .1, W * .9), rnd(H * .06, H * .4)); } }
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i]; p.vx *= Math.pow(.3, dt); p.vy = p.vy * Math.pow(.3, dt) + 70 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.d * dt;
+    if (p.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.globalAlpha = p.life; ctx.fillStyle = `hsl(${p.hue},100%,70%)`; ctx.beginPath(); ctx.arc(p.x, p.y, 1 + 2.4 * p.life, 0, 7); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+addEventListener('pointerdown', e => burst(e.clientX, e.clientY, 14));
+
+/* ============================================================
+   ИГРА
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const pick = a => a[(Math.random() * a.length) | 0];
+const KEY = 'sochi-two-days-v3';
+let st = { day: 0, done: [[], []], finished: false };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.done) st = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('on')); setTimeout(() => $(id).classList.add('on'), 350); }
+
+/* ---------- вокзал ---------- */
+let introStarted = false;
+async function startIntro() {
+  if (introStarted) return; introStarted = true;
+  $('tapStart').style.display = 'none';
+  $('introP').textContent = 'Ты ждёшь на платформе…';
+  $('intro').classList.add('go');
+  await wait(5300);
+  $('intro').classList.add('open');
+  await wait(900);
+  $('introP').textContent = 'Принцесса, твой кот приехал 🚆💗';
+  await wait(1500);
+  $('introBtn').textContent = (st.done[0].length || st.done[1].length) ? 'Продолжить наши 2 дня 💗' : 'Начать наши 2 дня 💗';
+  $('introBtn').classList.add('show');
+}
+$('intro').addEventListener('click', e => { if (e.target.id !== 'introBtn') startIntro(); });
+$('introBtn').addEventListener('click', () => {
+  if (st.finished) return toFinal();
+  if (st.day === 0 && st.done[0].length === 4) { setTheme('night'); show('night'); return; }
+  openDay();
+});
+
+/* ---------- колесо ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const COLORS = [['#ff9ac4', '#ff4f8f'], ['#c79bff', '#7b4fe0'], ['#ffc08a', '#ff7a4f'], ['#8fd8ff', '#3f8fe0']];
+let rot = 0, spinning = false;
+function buildWheel() {
+  const svg = $('wheel');
+  let h = '<defs>' + COLORS.map((c, i) => `<radialGradient id="wg${i}" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></radialGradient>`).join('') + '</defs>';
+  h += '<circle r="110" fill="#3b1430"/><circle r="108" fill="none" stroke="#ffd98a" stroke-width="2"/>';
+  DAYS[st.day].tasks.forEach((t, i) => {
+    const a0 = (i * 90 - 90) * Math.PI / 180, a1 = ((i + 1) * 90 - 90) * Math.PI / 180, am = ((i + .5) * 90 - 90) * Math.PI / 180;
+    const done = st.done[st.day].includes(i), x = 60 * Math.cos(am), y = 60 * Math.sin(am);
+    h += `<path d="M0 0 L${100 * Math.cos(a0)} ${100 * Math.sin(a0)} A100 100 0 0 1 ${100 * Math.cos(a1)} ${100 * Math.sin(a1)} Z" fill="${done ? '#4b3a5e' : `url(#wg${i})`}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="32" transform="rotate(${(i + .5) * 90} ${x} ${y})">${done ? '✅' : '🎁'}</text>`;
+  });
+  for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; h += `<circle class="bulb ${k % 2 ? 'b2' : ''}" cx="${105 * Math.cos(a)}" cy="${105 * Math.sin(a)}" r="3.4" fill="#fff6c8"/>`; }
+  svg.innerHTML = h;
+}
+function renderHead() {
+  $('progress').innerHTML = DAYS[st.day].tasks.map((_, i) => `<i class="${st.done[st.day].includes(i) ? 'done' : ''}"></i>`).join('');
+  const n = st.done[0].length + st.done[1].length;
+  $('wallet').textContent = n ? `🎁 В твоей копилке призов: ${n} из 8` : '🎁 За каждую карту ты что-нибудь получаешь';
+}
+function openDay() {
+  const d = DAYS[st.day];
+  setTheme(d.theme);
+  $('dayTitle').textContent = d.title; $('daySub').textContent = d.sub;
+  buildWheel(); renderHead(); $('spin').disabled = false;
+  show('game');
+}
+$('spin').addEventListener('click', () => {
+  if (spinning) return;
+  const left = [0, 1, 2, 3].filter(i => !st.done[st.day].includes(i));
+  if (!left.length) return;
+  spinning = true; $('spin').disabled = true; document.querySelector('.pointer').classList.add('tick');
+  const idx = pick(left), want = (360 - (idx * 90 + 45)) % 360, delta = (want - (rot % 360) + 360) % 360;
+  rot += 360 * 5 + delta;
+  $('wheel').style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => document.querySelector('.pointer').classList.remove('tick'), 4300);
+  setTimeout(() => { spinning = false; openCard(idx); }, 4800);
+});
+
+/* ---------- карта: опрос → сценка → приз ---------- */
+const stepsBar = () => '';
+const panel = $('panel');
+function setPanel(html) { panel.innerHTML = html; panel.scrollTop = 0; }
+
+function openCard(i) {
+  const t = DAYS[st.day].tasks[i];
+  panel.style.setProperty('--c1', CARDCOL[t.scene][0]); panel.style.setProperty('--c2', CARDCOL[t.scene][1]);
+  setPanel(`${stepsBar(-1)}<div class="emoji">${t.e}</div><h2>${t.name}</h2><div class="place">${t.place}</div>
+    <div class="lead">${t.lead}</div>
+    <div class="lead" style="font-weight:800;color:#b0185f">Сначала докажи, что ты всё помнишь 😏</div>
+    <button class="btn" id="go">Начать опрос 💭</button>`);
+  $('stage').classList.add('on');
+  $('go').onclick = () => quiz(i, 0);
+}
+function quiz(i, n) {
+  const t = DAYS[st.day].tasks[i], q = t.quiz[n];
+  setPanel(`${stepsBar(0)}<div class="emoji">${t.e}</div><div class="qnum">вопрос ${n + 1} из ${t.quiz.length}</div><div class="q">${q.q}</div>
+    ${q.a.map((a, k) => `<button class="opt" data-k="${k}">${a}</button>`).join('')}<div class="fb" id="fb"></div>`);
+  let locked = false;
+  panel.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
+    if (locked) return;
+    if (+b.dataset.k === q.c) {
+      locked = true; b.classList.add('ok'); $('fb').textContent = pick(PRAISE);
+      const r = b.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 9, ['💗', '✨', '💕', '⭐']);
+      await wait(1000);
+      n + 1 < t.quiz.length ? quiz(i, n + 1) : scene(i);
+    } else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); $('fb').textContent = pick(TEASE); }
+  });
+}
+let sceneRun = 0;
+async function scene(i) {
+  const t = DAYS[st.day].tasks[i], run = ++sceneRun;
+  setPanel(`${stepsBar(1)}<h2 style="margin-bottom:8px">${t.name}</h2>
+    <svg class="scene" viewBox="0 0 320 190">${SCENES[t.scene]()}</svg>
+    <div class="bubs" id="bubs">${t.talk.map(([w, s]) => `<div class="bub ${w}">${w === 'sys' ? '' : `<small>${w === 'me' ? 'я' : 'ты'}</small>`}${s}</div>`).join('')}</div>
+    <div class="todo fade" id="todo"><b>А в Сочи:</b> ${t.todo}</div>
+    <button class="btn fade" id="toPrize" style="pointer-events:none">Забрать приз 🎁</button>`);
+  const cnt = $('cnt');
+  if (cnt) { await wait(1400); for (let v = 106; v >= 0 && run === sceneRun; v -= 2) { cnt.textContent = v; await wait(40); } if (run === sceneRun) { cnt.textContent = '0 ✅'; cnt.setAttribute('fill', '#7dffb0'); } }
+  else await wait(2600);
+  for (const b of panel.querySelectorAll('.bub')) {
+    if (run !== sceneRun) return;
+    b.classList.add('on'); panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' });
+    await wait(1500);
+  }
+  if (run !== sceneRun) return;
+  $('todo').classList.add('on'); await wait(700);
+  const bt = $('toPrize'); bt.classList.add('on'); bt.style.pointerEvents = 'auto';
+  panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' });
+  bt.onclick = () => prize(i);
+}
+const ticket = (n, p, big) => {
+  const b = big ? 'big' : '';
+  if (p.k === 'gift') return `<div class="gift ${b}"><div class="ge">${p.e}</div><div style="position:relative;z-index:1"><div class="no">МИНИ-ПОДАРОК</div><div class="tt">${p.t}</div><div class="ds">${p.d}</div></div></div>`;
+  if (p.k === 'kit') return `<div class="kit ${b}"><div class="no">КОМПЛЕКТ ${p.e}</div><div class="tt">${p.t}</div><ul>${p.items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  return `<div class="ticket ${b}"><div class="no">КУПОН № ${String(n).padStart(3, '0')}</div><div class="tt">${p.t}</div><div class="ds">${p.d}</div><div class="ft">Действует вечно · предъявить коту</div></div>`;
+};
+const WON = { coupon: ["🎟", "Ты выиграла купон!"], gift: ["🎁", "Тебе мини-подарок!"], kit: ["🧺", "Тебе целый комплект!"] };
+function prize(i) {
+  sceneRun++;
+  const t = DAYS[st.day].tasks[i], no = st.day * 4 + i + 1;
+  setPanel(`${stepsBar(2)}<div class="emoji">${WON[t.prize.k][0]}</div><h2>${WON[t.prize.k][1]}</h2>${ticket(no, t.prize, true)}
+    <div class="lead" style="font-size:14.5px;opacity:.85">${pick(AFTER)}</div>
+    <button class="btn" id="done">В копилку ✅</button>`);
+  confetti();
+  $('done').onclick = async () => {
+    if (!st.done[st.day].includes(i)) st.done[st.day].push(i);
+    save(); $('stage').classList.remove('on'); buildWheel(); renderHead();
+    if (st.done[st.day].length === 4) { await wait(800); if (st.day === 0) { setTheme('night'); show('night'); } else toFinal(); }
+    else $('spin').disabled = false;
+  };
+}
+function confetti(ox = innerWidth / 2, oy = innerHeight * .42, cnt = 30, items = ['🎉', '✨', '💗', '🎁', '⭐', '💕', '🌸']) {
+  for (let k = 0; k < cnt; k++) {
+    const s = document.createElement('span'); s.className = 'conf'; s.textContent = pick(items); document.body.appendChild(s);
+    let x = ox, y = oy, vx = rnd(-220, 220), vy = rnd(-620, -260), r = rnd(0, 360), vr = rnd(-400, 400), t = 0, lt = performance.now();
+    (function fly(now) {
+      const dt = Math.min((now - lt) / 1000, .033); lt = now; t += dt; vy += 900 * dt; x += vx * dt; y += vy * dt; r += vr * dt;
+      s.style.transform = `translate(${x - 12}px,${y - 12}px) rotate(${r}deg)`; s.style.opacity = Math.max(0, Math.min(1, 2.3 - t));
+      t < 2.5 ? requestAnimationFrame(fly) : s.remove();
+    })(lt);
+  }
+}
+
+/* ---------- день 2 / финал ---------- */
+$('toDay2').addEventListener('click', () => {
+  st.day = 1; save(); rot = 0;
+  const w = $('wheel'); w.style.transition = 'none'; w.style.transform = 'rotate(0)'; void w.offsetWidth; w.style.transition = '';
+  openDay();
+});
+function toFinal() {
+  st.finished = true; save();
+  setTheme('final'); heartRate = .14; fireworks = true;
+  $('coupons').innerHTML = DAYS.map((d, di) => d.tasks.map((t, i) => ticket(di * 4 + i + 1, t.prize)).join('')).join('');
+  $('final').scrollTop = 0;
+  show('final');
+}
+$('restart').addEventListener('click', () => {
+  st = { day: 0, done: [[], []], finished: false }; save();
+  heartRate = .55; fireworks = false; rot = 0; $('wheel').style.transform = 'rotate(0)';
+  openDay();
+});
+</script>
+</body>
+</html>
